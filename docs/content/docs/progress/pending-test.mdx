@@ -5,6 +5,7 @@ description: Implemented changes that still need manual verification
 
 # Pending Tests
 
+- FMGO 默认地址：全新配置及地址留空后保存应使用 `https://api.feimiaoapi.com`，渠道地址输入框提示应同步更新；已有浏览器配置仍使用保存的地址，手动修改后确认模型目录刷新与生成请求使用新地址。
 - FMGO image result URLs: when a completed task returns the same image through Markdown in `result.choices[].message.content` and through `data[].url`, `url`, or `result_url`, extract a single URL without the closing Markdown parenthesis. Verify that the canvas and image workbench load the result without a spurious trailing-`)` request; plain URLs, multiple distinct images, and Base64 results should still work.
 - Missing FMGO image models: after refreshing the channel catalog, the image pickers should classify `gemini-3.1-flash-lite-image`, `gpt-image-2.5-flare`, and `gpt-image-2.5-sunburst` under their series. Flash Lite allows only 1K; both GPT 2.5 models allow 1K/2K/4K while preserving their request model IDs in generation and editing. Omit `image_size` for 1K and send lowercase `2k` / `4k` for larger sizes.
 - New FMGO video models: `k2.0-fast-pro` and `k2.0-fast-caomei` belong to the 2.0 card group with 720p and 10/15 seconds; `ss2.0` has its own SS 2.0 group with 480p/720p and 10/15 seconds. The 2.0 non-card group includes `s2.0-903` (720p/15 seconds), `s2.0-fast-903` (480p/720p, 15 seconds), and `s2.0-933` (480p/720p, every integer from 5 to 15 seconds). The 2.5 group includes `s2.5-pro` (480p/720p, every integer from 4 to 30 seconds). These models allow three aspect ratios and up to 9 images, and reject video or audio references.

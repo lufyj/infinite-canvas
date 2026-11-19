@@ -67,7 +67,7 @@ export type ConfigTabKey = "channels" | "preferences" | "prompt-sources" | "webd
 
 export const CONFIG_STORE_KEY = "infinite-canvas:ai_config_store";
 const CHANNEL_MODEL_SEPARATOR = "::";
-const FMGO_BASE_URL = "https://api.fmgo.top";
+const FMGO_BASE_URL = "https://api.feimiaoapi.com";
 const VIDEO_KEYWORDS = ["video", "sora", "veo", "kling", "wan", "hailuo", "feimiao"];
 const AUDIO_KEYWORDS = ["audio", "tts", "speech", "voice", "music", "sound"];
 const IMAGE_KEYWORDS = ["seedream", "gpt-image", "image", "dall-e", "dalle", "imagen", "flux", "sdxl", "stable-diffusion", "midjourney"];
