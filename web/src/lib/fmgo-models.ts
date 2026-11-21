@@ -13,8 +13,6 @@ export type FmgoVideoSpec = {
     ratios: readonly string[];
     resolutions: readonly string[];
     defaultResolution: string;
-    maxReferences: number;
-    maxTotalReferences?: number;
     appendResolution?: boolean;
     appendResolutionDuration?: boolean;
     requestModelsByResolution?: Readonly<Record<string, string>>;
@@ -30,37 +28,37 @@ export const FMGO_IMAGE_MODEL_SPECS: Record<string, FmgoImageSpec> = {
 };
 
 export const FMGO_VIDEO_MODEL_SPECS: Record<string, FmgoVideoSpec> = {
-    "grok-1.5": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], 1),
-    "grok-1.5-fast": videoSpec("videos", [6, 10, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], 1),
-    "sora-2": videoSpec("chat", [4, 8, 12], ["16:9", "9:16"], [], 1),
-    "sora-2-pro": videoSpec("chat", [4, 8, 12], ["16:9", "9:16"], [], 1),
-    "veo-3.1": videoSpec("chat", [4, 6, 8], ["16:9", "9:16"], ["720p", "1080p"], 3),
-    "veo-3.1-fast": videoSpec("chat", [4, 6, 8], ["16:9", "9:16"], ["720p", "1080p"], 3),
-    omni: videoSpec("videos", [8, 10], ["16:9", "9:16"], ["720p"], 4),
-    "feimiao-v2": videoSpec("chat", [6, 8, 10, 12, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], 9, true),
-    "feimiao-v2-fast": videoSpec("chat", [6, 8, 10, 12, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], 9, true),
-    "ss-v2": videoSpec("chat", [10, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], 9),
-    "ss-v2-fast": videoSpec("chat", [6, 8, 10, 12, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], 9),
-    "k2.0-fast": { ...videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["720p"], 4), appendResolution: true },
-    "k2.0-fast-pro": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["720p"], 9),
-    "k2.0-fast-caomei": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["720p"], 9),
-    "ss2.0": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], 9),
-    "s2.0-903": videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["720p"], 9),
-    "s2.0-fast-903": { ...videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["480p", "720p"], 9), requestModelsByResolution: { "480p": "s2.0-fast-903-480p", "720p": "s2.0-fast-903" } },
-    "s2.0-933": { ...videoSpec("videos", Array.from({ length: 11 }, (_, index) => index + 5), ["16:9", "9:16", "1:1"], ["480p", "720p"], 9), requestModelsByResolution: { "480p": "s2.0-933-480p", "720p": "s2.0-933" } },
-    "s2.5-pro": videoSpec("videos", Array.from({ length: 27 }, (_, index) => index + 4), ["16:9", "9:16", "1:1"], ["480p", "720p"], 9),
-    "k2.5": videoSpec("videos", [10, 15, 30], ["16:9", "9:16", "1:1"], ["720p"], 4),
-    "feimiao-v2-431": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], 4, true),
-    "feimiao-v2-933": videoSpec("videos", [15], ["16:9", "9:16"], ["480p", "720p"], 4),
-    "feimiao-v2.5": { ...videoSpec("videos", [5, 10, 15, 30], ["16:9", "9:16", "1:1"], ["480p", "720p"], 4, true), durationsByResolution: { "480p": [5, 10, 15, 30], "720p": [10, 15, 30] } },
-    "feimiao-v2-mini": { ...videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], 9, true), durationsByResolution: { "480p": [15], "720p": [10] } },
-    "feimiao-v2-903": videoSpec("videos", [15], ["16:9", "9:16"], ["480p", "720p"], 4),
-    h3: { ...videoSpec("videos", [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ["16:9", "9:16", "4:3", "3:4", "1:1"], ["768p", "2k"], 9), appendResolution: true, maxTotalReferences: 12 },
-    "minimax-h3": { ...videoSpec("videos", Array.from({ length: 11 }, (_, index) => index + 5), ["16:9", "9:16", "4:3", "3:4", "1:1"], ["768p", "2k"], 9), appendResolution: true },
-    "feimiao-v2-431-fast": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], 4, true),
-    "md2.0-933": { ...videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["480p", "720p"], 4), appendResolution: true },
-    "md2.0-900": { ...videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["720p"], 4), appendResolution: true },
-    "md2.5": videoSpec("videos", [30], ["16:9", "9:16", "1:1"], ["720p"], 4),
+    "grok-1.5": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"]),
+    "grok-1.5-fast": videoSpec("videos", [6, 10, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"]),
+    "sora-2": videoSpec("chat", [4, 8, 12], ["16:9", "9:16"], []),
+    "sora-2-pro": videoSpec("chat", [4, 8, 12], ["16:9", "9:16"], []),
+    "veo-3.1": videoSpec("chat", [4, 6, 8], ["16:9", "9:16"], ["720p", "1080p"]),
+    "veo-3.1-fast": videoSpec("chat", [4, 6, 8], ["16:9", "9:16"], ["720p", "1080p"]),
+    omni: videoSpec("videos", [8, 10], ["16:9", "9:16"], ["720p"]),
+    "feimiao-v2": videoSpec("chat", [6, 8, 10, 12, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], true),
+    "feimiao-v2-fast": videoSpec("chat", [6, 8, 10, 12, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"], true),
+    "ss-v2": videoSpec("chat", [10, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"]),
+    "ss-v2-fast": videoSpec("chat", [6, 8, 10, 12, 15], ["16:9", "9:16", "1:1", "2:3", "3:2"], ["480p", "720p"]),
+    "k2.0-fast": { ...videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["720p"]), appendResolution: true },
+    "k2.0-fast-pro": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["720p"]),
+    "k2.0-fast-caomei": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["720p"]),
+    "ss2.0": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"]),
+    "s2.0-903": videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["720p"]),
+    "s2.0-fast-903": { ...videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["480p", "720p"]), requestModelsByResolution: { "480p": "s2.0-fast-903-480p", "720p": "s2.0-fast-903" } },
+    "s2.0-933": { ...videoSpec("videos", Array.from({ length: 11 }, (_, index) => index + 5), ["16:9", "9:16", "1:1"], ["480p", "720p"]), requestModelsByResolution: { "480p": "s2.0-933-480p", "720p": "s2.0-933" } },
+    "s2.5-pro": videoSpec("videos", Array.from({ length: 27 }, (_, index) => index + 4), ["16:9", "9:16", "1:1"], ["480p", "720p"]),
+    "k2.5": videoSpec("videos", [10, 15, 30], ["16:9", "9:16", "1:1"], ["720p"]),
+    "feimiao-v2-431": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], true),
+    "feimiao-v2-933": videoSpec("videos", [15], ["16:9", "9:16"], ["480p", "720p"]),
+    "feimiao-v2.5": { ...videoSpec("videos", [5, 10, 15, 30], ["16:9", "9:16", "1:1"], ["480p", "720p"], true), durationsByResolution: { "480p": [5, 10, 15, 30], "720p": [10, 15, 30] } },
+    "feimiao-v2-mini": { ...videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], true), durationsByResolution: { "480p": [15], "720p": [10] } },
+    "feimiao-v2-903": videoSpec("videos", [15], ["16:9", "9:16"], ["480p", "720p"]),
+    h3: { ...videoSpec("videos", [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ["16:9", "9:16", "4:3", "3:4", "1:1"], ["768p", "2k"]), appendResolution: true },
+    "minimax-h3": { ...videoSpec("videos", Array.from({ length: 11 }, (_, index) => index + 5), ["16:9", "9:16", "4:3", "3:4", "1:1"], ["768p", "2k"]), appendResolution: true },
+    "feimiao-v2-431-fast": videoSpec("videos", [10, 15], ["16:9", "9:16", "1:1"], ["480p", "720p"], true),
+    "md2.0-933": { ...videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["480p", "720p"]), appendResolution: true },
+    "md2.0-900": { ...videoSpec("videos", [15], ["16:9", "9:16", "1:1"], ["720p"]), appendResolution: true },
+    "md2.5": videoSpec("videos", [30], ["16:9", "9:16", "1:1"], ["720p"]),
 };
 
 export const FMGO_MODEL_GROUPS = [
@@ -161,8 +159,8 @@ export function fmgoRatio(size: string, ratios: readonly string[], fallback = ra
     return ratios.reduce((best, item) => Math.abs(readRatio(item) - target) < Math.abs(readRatio(best) - target) ? item : best, fallback);
 }
 
-function videoSpec(endpoint: "chat" | "videos", durations: readonly number[], ratios: readonly string[], resolutions: readonly string[], maxReferences: number, appendResolutionDuration = false): FmgoVideoSpec {
-    return { endpoint, durations, ratios, resolutions, defaultResolution: resolutions.includes("720p") ? "720p" : resolutions[0] || "", maxReferences, appendResolutionDuration };
+function videoSpec(endpoint: "chat" | "videos", durations: readonly number[], ratios: readonly string[], resolutions: readonly string[], appendResolutionDuration = false): FmgoVideoSpec {
+    return { endpoint, durations, ratios, resolutions, defaultResolution: resolutions.includes("720p") ? "720p" : resolutions[0] || "", appendResolutionDuration };
 }
 
 function imageRequestModel(name: string, imageSize: string) {

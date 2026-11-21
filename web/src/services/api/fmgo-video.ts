@@ -39,17 +39,13 @@ export async function createFmgoVideoTask(config: AiConfig, model: string, promp
     const profile = fmgoVideoSelection(requestModel, config.vquality, config.videoSeconds, config.size, availableRequestModels(config, model));
     if (!profile) throw new Error(`FMGO 不支持视频模型 ${requestModel}`);
     const endpoint = profile.endpoint;
-    const maxReferences = profile.maxReferences;
-    const imageReferences = references.slice(0, maxReferences);
     const videoReferences = (options?.referenceVideos || []).slice(0, 3);
     const audioReferences = (options?.referenceAudios || []).slice(0, 3);
-    if (profile.model === "grok-1.5" && !imageReferences.length) throw new Error("FMGO grok-1.5 仅支持首帧或单图参考生成");
+    if (profile.model === "grok-1.5" && !references.length) throw new Error(apiText("videoReferenceImageRequired", { model: profile.model }));
     if ((videoReferences.length || audioReferences.length) && !fmgoSupportsMediaReferences(profile.model)) throw new Error(`FMGO ${profile.model} does not support video or audio references`);
-    if (FMGO_RICH_MEDIA_MODELS.has(profile.model) && audioReferences.length && !imageReferences.length && !videoReferences.length) throw new Error(apiText("invalidReferenceAudio"));
-    if (profile.endpoint === "chat" && imageReferences.length + videoReferences.length + audioReferences.length > maxReferences) throw new Error(`FMGO ${profile.model} supports at most ${maxReferences} references`);
-    if (profile.maxTotalReferences && imageReferences.length + videoReferences.length + audioReferences.length > profile.maxTotalReferences) throw new Error(`FMGO ${profile.model} supports at most ${profile.maxTotalReferences} references`);
+    if (FMGO_RICH_MEDIA_MODELS.has(profile.model) && audioReferences.length && !references.length && !videoReferences.length) throw new Error(apiText("invalidReferenceAudio"));
     const [images, videoUrls, audioUrls] = await Promise.all([
-        Promise.all(imageReferences.map((image) => fmgoFileUrl(config, image, "image", options))),
+        Promise.all(references.map((image) => fmgoFileUrl(config, image, "image", options))),
         Promise.all(videoReferences.map((video) => fmgoFileUrl(config, video, "video", options))),
         Promise.all(audioReferences.map((audio) => fmgoFileUrl(config, audio, "audio", options))),
     ]);
@@ -58,12 +54,12 @@ export async function createFmgoVideoTask(config: AiConfig, model: string, promp
     const body = endpoint === "chat"
         ? {
               model: profile.requestModel,
-              messages: [{ role: "user", content: images.length || videoUrls.length || audioUrls.length ? [{ type: "text", text: prompt }, ...[...images, ...videoUrls, ...audioUrls].slice(0, 9).map((url) => ({ type: "image_url", image_url: { url } }))] : prompt }],
+              messages: [{ role: "user", content: images.length || videoUrls.length || audioUrls.length ? [{ type: "text", text: prompt }, ...[...images, ...videoUrls, ...audioUrls].map((url) => ({ type: "image_url", image_url: { url } }))] : prompt }],
               generationConfig: { videoConfig: { duration: Number(seconds), aspectRatio: ratio, ...(profile.resolutions.length ? { resolution } : {}) } },
               ...(images.length + videoUrls.length + audioUrls.length > 1 && (profile.model === "veo-3.1" || profile.model === "feimiao-v2" || profile.model === "feimiao-v2-fast") ? { reference_mode: "image" } : {}),
               async: true,
           }
-          : videoBody(profile.model, profile.requestModel, prompt, ratio, resolution, seconds, images, videoUrls, audioUrls, maxReferences, config.videoGenerateAudio !== "false");
+          : videoBody(profile.model, profile.requestModel, prompt, ratio, resolution, seconds, images, videoUrls, audioUrls, config.videoGenerateAudio !== "false");
     try {
         const payload = (await axios.post<FmgoVideoPayload>(buildApiUrl(config.baseUrl, endpoint === "chat" ? "/chat/completions" : "/videos"), body, { headers, signal: options?.signal })).data;
         const id = payload.id || payload.task_id || payload.task?.id;
@@ -92,7 +88,7 @@ export async function pollFmgoVideoTask(config: AiConfig, task: FmgoVideoTask, o
     }
 }
 
-function videoBody(model: string, requestModel: string, prompt: string, ratio: string, resolution: string, seconds: string, images: string[], videoUrls: string[], audioUrls: string[], maxReferences: number, motionHasAudio: boolean) {
+function videoBody(model: string, requestModel: string, prompt: string, ratio: string, resolution: string, seconds: string, images: string[], videoUrls: string[], audioUrls: string[], motionHasAudio: boolean) {
     if (model === "grok-1.5" || model === "grok-1.5-fast") {
         return {
             model: requestModel,
@@ -100,7 +96,7 @@ function videoBody(model: string, requestModel: string, prompt: string, ratio: s
             ratio,
             resolution,
             duration: Number(seconds),
-            ...(images.length ? { reference_images: images.slice(0, 1) } : {}),
+            ...(images.length ? { reference_images: images } : {}),
         };
     }
     return {
@@ -111,7 +107,7 @@ function videoBody(model: string, requestModel: string, prompt: string, ratio: s
         resolution,
         seconds,
         ...(FMGO_RICH_MEDIA_MODELS.has(model) ? { motion_has_audio: motionHasAudio } : {}),
-        ...(images.length ? { images: images.slice(0, maxReferences) } : {}),
+        ...(images.length ? { images } : {}),
         ...(FMGO_VIDEO_MEDIA_MODELS.has(model) && videoUrls.length ? { reference_videos: videoUrls.slice(0, 3) } : {}),
         ...(FMGO_VIDEO_MEDIA_MODELS.has(model) && audioUrls.length ? { reference_audios: audioUrls.slice(0, 3) } : {}),
     };
