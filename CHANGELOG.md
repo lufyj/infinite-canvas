@@ -2,6 +2,7 @@
 
 ## Unreleased
 
++ [新增] FMGO 同步 GPT Image 2.6 Flare/Sunburst、Muse、Magi2 及 S2 新变体共 9 个模型，补齐参数、分组与分辨率请求映射。
 + [调整] 所有视频模型统一提交最多 30 张参考图，超限时提示移除多余图片。
 + [调整] 默认 FMGO API 地址及配置输入提示更新为 `https://api.feimiaoapi.com`。
 + [修复] FMGO 图片结果解析不再把 Markdown 图片语法的右括号带入链接，避免图片加载 404 和重复结果。
