@@ -91,12 +91,6 @@ export const FMGO_MODEL_GROUPS = [
 export const FMGO_IMAGE_MODELS = Object.keys(FMGO_IMAGE_MODEL_SPECS);
 export const FMGO_VIDEO_MODELS = Object.keys(FMGO_VIDEO_MODEL_SPECS);
 export const FMGO_PLUGIN_MODELS = [...FMGO_IMAGE_MODELS, ...FMGO_VIDEO_MODELS];
-const FMGO_MEDIA_REFERENCE_MODELS = new Set(["feimiao-v2", "feimiao-v2-fast", "feimiao-v2-431", "feimiao-v2-431-fast", "feimiao-v2.5", "k2.0-fast", "k2.5", "feimiao-v2-933", "feimiao-v2-903", "md2.0-933", "md2.0-900", "md2.5", "h3", "minimax-h3"]);
-
-export function fmgoSupportsMediaReferences(model: string) {
-    const name = model.split("::").at(-1) || model;
-    return FMGO_MEDIA_REFERENCE_MODELS.has(fmgoLogicalModelName(name).toLowerCase());
-}
 
 export function fmgoModelCapability(model: string) {
     const name = model.split("::").at(-1)?.toLowerCase() || "";
