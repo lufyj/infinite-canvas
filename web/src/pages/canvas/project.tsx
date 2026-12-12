@@ -2169,7 +2169,9 @@ function InfiniteCanvasPage() {
             const sourceTextContent = sourceNode?.type === CanvasNodeType.Text ? sourceNode.metadata?.content?.trim() || "" : "";
             const editingTextNode = mode === "text" && Boolean(sourceTextContent);
             const generationContext = await hydrateNodeGenerationContext(
-                buildNodeGenerationContext(nodeId, nodesRef.current, connectionsRef.current, editingTextNode ? t("canvas.projectPage.editTextPrompt", { source: sourceTextContent, prompt }) : prompt),
+                buildNodeGenerationContext(nodeId, nodesRef.current, connectionsRef.current, editingTextNode ? t("canvas.projectPage.editTextPrompt", { source: sourceTextContent, prompt }) : prompt, {
+                    includeConnectedMedia: mode === "video" && generationConfig.apiFormat === "fmgo",
+                }),
                 { preservePublicUrls: generationConfig.apiFormat === "fmgo" },
             );
             const effectivePrompt = generationContext.prompt.trim();
@@ -2584,7 +2586,12 @@ function InfiniteCanvasPage() {
                 return;
             }
 
-            const context = hasSavedImageMetadata ? null : await hydrateNodeGenerationContext(buildNodeGenerationContext(sourceNode.id, nodesRef.current, connectionsRef.current, sourceNode.metadata?.prompt || node.metadata?.prompt || ""), { preservePublicUrls: generationConfig.apiFormat === "fmgo" });
+            const includeConnectedMedia = node.type === CanvasNodeType.Video && generationConfig.apiFormat === "fmgo";
+            const retryPrompt = (includeConnectedMedia ? sourceNode.metadata?.composerContent : undefined) || sourceNode.metadata?.prompt || node.metadata?.prompt || "";
+            const context = hasSavedImageMetadata ? null : await hydrateNodeGenerationContext(
+                buildNodeGenerationContext(sourceNode.id, nodesRef.current, connectionsRef.current, retryPrompt, { includeConnectedMedia }),
+                { preservePublicUrls: generationConfig.apiFormat === "fmgo" },
+            );
             const prompt = (savedImageMetadata?.prompt || context?.prompt || "").trim();
             if (!prompt) {
                 message.warning(t("canvas.projectPage.retryPromptMissing"));
@@ -2622,7 +2629,11 @@ function InfiniteCanvasPage() {
                     return;
                 }
                 if (node.type === CanvasNodeType.Video) {
-                    const video = await storeGeneratedVideo(await requestVideoGeneration(generationConfig, prompt, retryImages, { signal: controller.signal }));
+                    const video = await storeGeneratedVideo(await requestVideoGeneration(generationConfig, prompt, retryImages, {
+                        signal: controller.signal,
+                        referenceVideos: context?.referenceVideos,
+                        referenceAudios: context?.referenceAudios,
+                    }));
                     const videoSize = fitNodeSize(video.width || node.width, video.height || node.height, VIDEO_NODE_MAX_WIDTH, VIDEO_NODE_MAX_HEIGHT);
                     setNodes((prev) =>
                         prev.map((item) =>
