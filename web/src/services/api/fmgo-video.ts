@@ -40,6 +40,7 @@ export async function createFmgoVideoTask(config: AiConfig, model: string, promp
     const endpoint = profile.endpoint;
     const videoReferences = (options?.referenceVideos || []).slice(0, 3);
     const audioReferences = (options?.referenceAudios || []).slice(0, 3);
+    if (profile.model === "kl-4.5" && !references.length) throw new Error(apiText("videoReferenceImageRequired", { model: profile.model }));
     if (profile.model === "grok-1.5" && !references.length && !videoReferences.length && !audioReferences.length) {
         throw new Error(apiText("videoReferenceImageRequired", { model: profile.model }));
     }
